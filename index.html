@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadatak1</title>
+</head>
+<body>
+    
+    <div id="containter">
+        <h1>Uneti broj iteracija (N)</h1>
+        <input type="text" id="unos">
+        <button id="dugme">Izračunaj PI</button>
+        
+        <p id="r">Rezultat: </p>
+        <p id="timeWasm">Vreme WASM izvršavanja: </p>
+        <p id="timeTotal">Ukupno vreme izvršavanja (JS): </p>
+        </div>
+
+    <style>
+        #containter{
+            margin: 10px 10px 10px 10px;
+            background-color: #808080;
+        }
+        h1{
+            color: wheat;
+        }
+    </style>
+
+    <script>
+        // Moraš osigurati da je 'Module' objekat definisan pre nego što se učita index.js
+        var Module = {}; 
+        
+        let dugme = document.getElementById("dugme");
+        let r = document.getElementById("r");
+        let unos = document.getElementById("unos");
+
+        dugme.addEventListener("click", () => {
+            
+            // --- 1. MERENJE: Ukupno vreme (Start) ---
+            const startTimeTotal = performance.now();
+            
+            let inputString = unos.value;
+            let inputValue = parseFloat(inputString); 
+            
+            // Greška: Proveri da li je unet validan broj
+            if (isNaN(inputValue) || inputValue < 0) {
+                r.innerHTML = "Greška: Unesite validan broj (N > 0).";
+                document.getElementById("timeWasm").innerHTML = "Vreme WASM izvršavanja: ";
+                document.getElementById("timeTotal").innerHTML = "Ukupno vreme izvršavanja (JS): ";
+                return;
+            }
+            
+            const startTimeWasm = performance.now();
+
+            // Poziv C/WASM funkcije
+             var result = Module.ccall(
+                 'leibnitz_formula',
+                 'number',
+                 ['number'], 	
+                 [inputValue] 	
+             );
+            
+            
+            const endTimeWasm = performance.now();
+            const wasmTime = (endTimeWasm - startTimeWasm).toFixed(4); // ms
+
+        
+            const endTimeTotal = performance.now();
+            const totalTime = (endTimeTotal - startTimeTotal).toFixed(4); // ms
+
+            // Prikaz rezultata
+            r.innerHTML = `Rezultat: ${result.toFixed(10)}`;
+            document.getElementById("timeWasm").innerHTML = `Vreme WASM izvršavanja: ${wasmTime} ms`;
+            document.getElementById("timeTotal").innerHTML = `Ukupno vreme izvršavanja (JS): ${totalTime} ms`;
+        });
+    
+    </script>
+    
+    <script async type="text/javascript" src="index.js"></script>
+    <script async type="text/javascript" src="index.js"></script>
+</body>
+</html>
